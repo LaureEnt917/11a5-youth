@@ -1,8 +1,9 @@
-import React from 'react';
-import { ArrowRight, Bell, Sparkles } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowRight, Bell, Eye, EyeOff, Sparkles } from 'lucide-react';
 import './welcome.css';
 
 export default function Welcome({ password, onPassword, onSubmit, busy, error, animate }) {
+  const [visible, setVisible] = useState(false);
   return (
     <main className={`welcome${animate ? ' welcome--animate' : ''}`}>
       <section className="welcome-layout" aria-labelledby="welcome-title">
@@ -25,7 +26,12 @@ export default function Welcome({ password, onPassword, onSubmit, busy, error, a
           <form className="welcome-form" onSubmit={onSubmit}>
             <label htmlFor="class-password">Bạn là thành viên của 11A5? Đọc nhỏ mật khẩu cho tớ nghe nhé.</label>
             <div className="welcome-fields">
-              <input id="class-password" type="password" placeholder="Mật khẩu của lớp" value={password} onChange={event => onPassword(event.target.value)} autoComplete="off" required maxLength={100} aria-invalid={Boolean(error)} aria-describedby={error ? 'welcome-error' : undefined} />
+              <div className="welcome-password">
+                <input id="class-password" type={visible ? 'text' : 'password'} placeholder="Mật khẩu của lớp" value={password} onChange={event => onPassword(event.target.value)} autoComplete="off" required maxLength={100} aria-invalid={Boolean(error)} aria-describedby={error ? 'welcome-error' : undefined} />
+                <button type="button" className="welcome-toggle" aria-controls="class-password" aria-label={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'} onClick={() => setVisible(v => !v)}>
+                  {visible ? <EyeOff size={18} aria-hidden="true" /> : <Eye size={18} aria-hidden="true" />}
+                </button>
+              </div>
               <button type="submit" disabled={busy}>{busy ? 'Đang mở…' : 'Mở cánh cửa'} <ArrowRight size={16} aria-hidden="true" /></button>
             </div>
           </form>
