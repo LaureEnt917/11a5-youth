@@ -90,3 +90,7 @@ body:has(.welcome) { min-width: 0; }
 .welcome-fields .welcome-toggle { position: absolute; inset-block: 1px; inset-inline-end: 1px; width: 44px; min-height: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: #6f1f3b; }
 .welcome-fields .welcome-toggle:hover:not(:disabled) { background: #f6d9e3; }
 .welcome-fields .welcome-toggle:focus-visible { outline: 2px solid #6f1f3b; outline-offset: -3px; }
+.welcome-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.welcome-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 12px 18px; border: 1px solid #fff0f580; border-radius: 12px; background: #3a071f55; color: #fff0f5; font-weight: 700; font-size: .9rem; }
+.welcome-btn--primary { background: #fff0f5; color: #6f1f3b; }
+.welcome-btn:hover { filter: brightness(1.05); }
