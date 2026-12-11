@@ -349,7 +349,7 @@ function MemberCard({ member, isMe, onOpen }) {
           <Avatar src={member.avatar_url} size="sm" />
           <div className="member-card-name">
             <b>{member.display_name}</b>
-            <small>{isMe ? 'Đây là cậu ✿' : member.class_name}</small>
+            {!isMe && <small>{member.class_name}</small>}
           </div>
         </div>
         {member.quote?.trim() && <RichText text={member.quote} className="member-card-quote" />}
