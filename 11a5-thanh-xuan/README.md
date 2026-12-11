@@ -31,7 +31,7 @@ Website React/Vite dành cho lớp 11A5, triển khai trên Netlify và dùng Su
 - Mật khẩu cổng lớp là mật khẩu chung, chỉ là lớp cửa vào; không thay thế tài khoản cá nhân. Thành viên cần giữ kín mật khẩu tài khoản.
 - Hồ sơ trong danh sách lớp được hiển thị cho mọi tài khoản đã đăng nhập. Không đưa thông tin nhạy cảm (số điện thoại, địa chỉ nhà, mật khẩu...) vào hồ sơ.
 - Để đổi mật khẩu cổng, đổi biến `CLASS_GATE_PASSWORD` trong Netlify rồi deploy lại.
-- Tính năng nhạc hiện lưu tên bài hát, nghệ sĩ và link Spotify/YouTube do thành viên tự nhập; trình duyệt mở link để nghe, không tự phát nhạc.
+- Tính năng nhạc lưu tên bài hát, nghệ sĩ và link do thành viên tự nhập; Spotify, YouTube, SoundCloud và Apple Music có trình phát nhúng. Người nghe cần bấm phát theo chính sách trình duyệt; các link khác vẫn mở ngoài website.
 
 ## Việc cần chủ project Supabase thực hiện (không làm được từ Netlify)
 Kiểm tra cấu hình Auth công khai của project hiện tại cho thấy **Confirm email đang BẬT**. Vì tên đăng nhập được ánh xạ sang địa chỉ nội bộ `@members.11a5.school` (không phải hộp thư thật), tài khoản mới không thể xác nhận nên website tạm đóng đăng ký và mở sẵn tab Đăng nhập. Thành viên cũ đã được xác nhận vẫn đăng nhập bình thường; hồ sơ và ảnh không bị ảnh hưởng.

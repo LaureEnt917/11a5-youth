@@ -65,3 +65,38 @@ export function musicSource(href) {
   } catch { /* ignore */ }
   return '';
 }
+
+export function musicEmbedURL(href) {
+  if (!href) return '';
+  try {
+    const url = new URL(href);
+    const host = url.hostname.toLowerCase();
+
+    if (host === 'open.spotify.com') {
+      const match = url.pathname.match(/^\/(track|album|playlist|episode|show)\/([A-Za-z0-9]+)\/?$/);
+      return match ? `https://open.spotify.com/embed/${match[1]}/${match[2]}` : '';
+    }
+
+    if (host === 'youtu.be' || host === 'www.youtube.com' || host === 'youtube.com' || host === 'm.youtube.com') {
+      const videoId = host === 'youtu.be'
+        ? url.pathname.slice(1).split('/')[0]
+        : url.pathname === '/watch' ? url.searchParams.get('v')
+          : url.pathname.match(/^\/(?:embed|shorts)\/([^/]+)/)?.[1];
+      if (videoId && /^[A-Za-z0-9_-]+$/.test(videoId)) return `https://www.youtube.com/embed/${videoId}`;
+      const playlistId = url.searchParams.get('list');
+      if (playlistId && /^[A-Za-z0-9_-]+$/.test(playlistId)) {
+        return `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(playlistId)}`;
+      }
+      return '';
+    }
+
+    if (host === 'soundcloud.com' || host.endsWith('.soundcloud.com')) {
+      return `https://w.soundcloud.com/player/?url=${encodeURIComponent(url.href)}&auto_play=false`;
+    }
+
+    if (host === 'music.apple.com') {
+      return `https://embed.music.apple.com${url.pathname}${url.search}`;
+    }
+  } catch { /* unsupported or malformed URL */ }
+  return '';
+}

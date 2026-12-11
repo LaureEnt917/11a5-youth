@@ -297,6 +297,7 @@ function App() {
               </div>
               <div className="stamp stamp--count"><Users size={18} aria-hidden="true" /><b>{roster.length}</b>THÀNH VIÊN</div>
             </header>
+            <h2 className="roster-heading">Danh sách lớp</h2>
             <div className="toolbar">
               <label className="search-box"><Search size={17} aria-hidden="true" /><input type="search" aria-label="Tìm thành viên" placeholder="Tìm một người bạn…" value={query} onChange={e => setQuery(e.target.value)} /></label>
               {!user && <button type="button" className="btn btn-outline" onClick={() => openAuth('login')}><LogIn size={15} aria-hidden="true" /> Thành viên đăng nhập</button>}
