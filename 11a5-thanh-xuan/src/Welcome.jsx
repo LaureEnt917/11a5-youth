@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { ArrowRight, Bell, CircleUserRound, Eye, EyeOff, LogIn, Sparkles, Users } from 'lucide-react';
+import { ArrowRight, Bell, CircleUserRound, Eye, EyeOff, Sparkles, Users } from 'lucide-react';
 import './welcome.css';
 
 /**
  * Public landing page. Anyone can open the class directory; the shared class password is only
  * needed to register a new account.
  */
-export default function Welcome({ password, onPassword, onSubmit, busy, error, animate, signedIn, onBrowse, onLogin, onProfile }) {
+export default function Welcome({ password, onPassword, onSubmit, busy, error, animate, signedIn, onBrowse, onProfile }) {
   const [visible, setVisible] = useState(false);
   return (
     <main className={`welcome${animate ? ' welcome--animate' : ''}`}>
@@ -29,9 +29,7 @@ export default function Welcome({ password, onPassword, onSubmit, busy, error, a
 
         <div className="welcome-actions">
           <button type="button" className="welcome-btn welcome-btn--primary" onClick={onBrowse}><Users size={17} aria-hidden="true" /> Ghé thăm cả lớp</button>
-          {signedIn
-            ? <button type="button" className="welcome-btn" onClick={onProfile}><CircleUserRound size={17} aria-hidden="true" /> Trang của tớ</button>
-            : <button type="button" className="welcome-btn" onClick={onLogin}><LogIn size={17} aria-hidden="true" /> Đăng nhập</button>}
+          {signedIn && <button type="button" className="welcome-btn" onClick={onProfile}><CircleUserRound size={17} aria-hidden="true" /> Trang của tớ</button>}
         </div>
 
         {!signedIn && (
