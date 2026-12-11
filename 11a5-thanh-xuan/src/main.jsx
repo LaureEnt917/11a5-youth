@@ -348,6 +348,7 @@ function MemberCard({ member, isMe, onOpen }) {
         <div className="member-card-head">
           <Avatar src={member.avatar_url} size="sm" />
           <div className="member-card-name">
+            <span className="member-card-eyebrow">A MEMBER OF 11A5</span>
             <b>{member.display_name}</b>
             {!isMe && <small>{member.class_name}</small>}
           </div>
