@@ -85,3 +85,8 @@ body:has(.welcome) { min-width: 0; }
 @keyframes welcome-drop { from { opacity: 0; transform: translateY(-22px); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
 @keyframes welcome-rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
 @keyframes welcome-vibrate { 25% { transform: translateX(-1.5px); } 50% { transform: translateX(1.5px); } 75% { transform: translateX(-.6px); } }
+.welcome-password { position: relative; min-width: 0; }
+.welcome-fields .welcome-password input { padding-inline-end: 50px; }
+.welcome-fields .welcome-toggle { position: absolute; inset-block: 1px; inset-inline-end: 1px; width: 44px; min-height: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: #6f1f3b; }
+.welcome-fields .welcome-toggle:hover:not(:disabled) { background: #f6d9e3; }
+.welcome-fields .welcome-toggle:focus-visible { outline: 2px solid #6f1f3b; outline-offset: -3px; }

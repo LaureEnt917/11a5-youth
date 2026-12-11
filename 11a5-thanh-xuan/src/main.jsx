@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowLeft, ArrowRight, Camera, ChevronRight, CircleUserRound, Eye, EyeOff, Heart, LogOut, Music2, Pencil, Save, Search, ShieldCheck, Sparkles, Users, X } from 'lucide-react';
-import { assertUsernameSignupEnabled, isConfigured, supabase } from './supabase';
+import { getSignupStatus, isConfigured, MIN_PASSWORD_LENGTH, SIGNUP_CLOSED_MESSAGES, supabase } from './supabase';
 import { cleanUsername, usernameEmail } from './username';
 import './style.css';
 import './typography.css';
@@ -33,6 +33,7 @@ function App() {
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [signupStatus, setSignupStatus] = useState(null);
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(!supabase);
   const [profile, setProfile] = useState(DEFAULTS);
@@ -72,6 +73,19 @@ function App() {
     });
     return () => listener.subscription.unsubscribe();
   }, []);
+
+  const needsAuth = gate && authReady && !user;
+  useEffect(() => {
+    if (!needsAuth || !isConfigured) return;
+    let active = true;
+    getSignupStatus().then(status => {
+      if (!active) return;
+      setSignupStatus(status);
+      // Sign-up cannot work right now; start on the login tab so existing members are not confused.
+      if (!status.open) setAuthMode(mode => (mode === 'signup' ? 'login' : mode));
+    });
+    return () => { active = false; };
+  }, [needsAuth]);
 
   useEffect(() => {
     setProfile(DEFAULTS);
@@ -125,9 +139,14 @@ function App() {
       if (!isConfigured) throw new Error('Website chưa kết nối dịch vụ tài khoản.');
       const clean = cleanUsername(username);
       if (!clean || clean.length > 64) throw new Error('Tên đăng nhập phải có từ 1 đến 64 ký tự.');
+      if (authMode === 'signup' && password.length < MIN_PASSWORD_LENGTH) throw new Error(`Mật khẩu cần ít nhất ${MIN_PASSWORD_LENGTH} ký tự.`);
       const email = await usernameEmail(clean);
       if (authMode === 'signup') {
-        await assertUsernameSignupEnabled();
+        // Never call signUp while Supabase requires email confirmation: the internal addresses are not real
+        // mailboxes, so the account would stay unconfirmed, lock the username and cause bounced emails.
+        const status = await getSignupStatus();
+        setSignupStatus(status);
+        if (!status.open) throw new Error(SIGNUP_CLOSED_MESSAGES[status.reason]);
         const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { display_name: clean } } });
         if (error) throw error;
         if (!data.session && data.user?.identities?.length === 0) throw new Error('Tên đăng nhập này đã có người dùng. Cậu chọn tên khác nhé.');
@@ -144,6 +163,10 @@ function App() {
       else if (err.code === 'email_not_confirmed') setAuthError('Tài khoản chưa được kích hoạt. Cậu báo quản trị viên lớp nhé.');
       else if (err.code === 'weak_password' && err.reasons?.includes('length')) setAuthError('Mật khẩu chưa đủ độ dài tối thiểu. Cậu chọn mật khẩu dài hơn nhé.');
       else if (err.code === 'weak_password') setAuthError('Dịch vụ tài khoản chưa chấp nhận mật khẩu này. Cậu thử một mật khẩu khác nhé.');
+      else if (err.code === 'signup_disabled') setAuthError(SIGNUP_CLOSED_MESSAGES.signup_disabled);
+      else if (err.code === 'email_provider_disabled') setAuthError(SIGNUP_CLOSED_MESSAGES.email_provider_disabled);
+      else if (['over_request_rate_limit', 'over_email_send_rate_limit'].includes(err.code) || err.status === 429) setAuthError('Có quá nhiều lượt thử trong thời gian ngắn. Cậu đợi vài phút rồi thử lại nhé.');
+      else if (err.code === 'user_banned') setAuthError('Tài khoản này đang bị tạm khóa. Cậu báo quản trị viên lớp nhé.');
       else if (err.status || err instanceof TypeError) setAuthError('Chưa kết nối được với dịch vụ tài khoản. Cậu thử lại nhé.');
       else setAuthError(err.message || 'Có lỗi xảy ra.');
     }
@@ -241,16 +264,18 @@ function App() {
           <button type="button" disabled={busy} className={authMode==='signup'?'active':''} aria-pressed={authMode==='signup'} onClick={()=>selectAuthMode('signup')}>Đăng ký</button>
           <button type="button" disabled={busy} className={authMode==='login'?'active':''} aria-pressed={authMode==='login'} onClick={()=>selectAuthMode('login')}>Đăng nhập</button>
         </div>
+        {authMode==='signup'&&signupStatus&&!signupStatus.open&&<p className="auth-notice" role="status">{SIGNUP_CLOSED_MESSAGES[signupStatus.reason]}</p>}
         <form onSubmit={authenticate} className="stack-form">
           <label>Tên đăng nhập<input value={username} onChange={e=>setUsername(e.target.value)} placeholder="Tên cậu tự chọn" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={64} required/></label>
           <div className="auth-password">
             <label htmlFor="account-password">Mật khẩu</label>
             <div className="auth-password-control">
-              <input id="account-password" type={showPassword?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==='signup'?'new-password':'current-password'} required/>
+              <input id="account-password" type={showPassword?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} autoComplete={authMode==='signup'?'new-password':'current-password'} aria-describedby={authMode==='signup'?'password-hint':undefined} required/>
               <button type="button" aria-controls="account-password" aria-label={showPassword?'Ẩn mật khẩu':'Hiện mật khẩu'} onClick={()=>setShowPassword(visible=>!visible)}>
                 {showPassword?<EyeOff size={19} aria-hidden="true"/>:<Eye size={19} aria-hidden="true"/>}
               </button>
             </div>
+            {authMode==='signup'&&<small id="password-hint" className="auth-hint">Ít nhất {MIN_PASSWORD_LENGTH} ký tự. Không bắt buộc chữ hoa, số hay ký tự đặc biệt.</small>}
           </div>
           <button className="primary-btn" disabled={busy}>{busy?'Đang xử lý…':authMode==='signup'?'Tạo tài khoản':'Vào trang cá nhân'} <ArrowRight size={16}/></button>
         </form>

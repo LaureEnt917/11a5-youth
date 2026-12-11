@@ -15,3 +15,14 @@
 }
 .auth-password-control button:hover { background: #fff0f5; }
 .auth-password-control button:focus-visible { outline: 2px solid #6f1f3b; outline-offset: -3px; }
+.auth-hint { color: #795365; font-size: .78rem; line-height: 1.4; }
+.auth-notice {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid #e2a6ba;
+  border-radius: 10px;
+  background: #fff0f5;
+  color: #6f1f3b;
+  font-size: .85rem;
+  line-height: 1.45;
+}

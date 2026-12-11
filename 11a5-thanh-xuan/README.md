@@ -32,3 +32,16 @@ Website React/Vite dành cho lớp 11A5, triển khai trên Netlify và dùng Su
 - Hồ sơ trong danh sách lớp được hiển thị cho mọi tài khoản đã đăng nhập. Không đưa thông tin nhạy cảm (số điện thoại, địa chỉ nhà, mật khẩu...) vào hồ sơ.
 - Để đổi mật khẩu cổng, đổi biến `CLASS_GATE_PASSWORD` trong Netlify rồi deploy lại.
 - Tính năng nhạc hiện lưu tên bài hát, nghệ sĩ và link Spotify/YouTube do thành viên tự nhập; trình duyệt mở link để nghe, không tự phát nhạc.
+
+## Việc cần chủ project Supabase thực hiện (không làm được từ Netlify)
+Kiểm tra cấu hình Auth công khai của project hiện tại cho thấy **Confirm email đang BẬT**. Vì tên đăng nhập được ánh xạ sang địa chỉ nội bộ `@members.11a5.school` (không phải hộp thư thật), tài khoản mới không thể xác nhận nên website tạm đóng đăng ký và mở sẵn tab Đăng nhập. Thành viên cũ đã được xác nhận vẫn đăng nhập bình thường; hồ sơ và ảnh không bị ảnh hưởng.
+
+Netlify không thể đổi thiết lập này: nó chỉ chỉnh được trong Supabase Dashboard (hoặc Management API) bởi tài khoản có quyền **Owner/Administrator** của project. Không cần tạo project mới, không cần chạy SQL, không đụng tới bảng hay RLS.
+
+Các bước tối thiểu cho chủ project:
+1. Supabase Dashboard → chọn project hiện tại → **Authentication → Sign In / Providers** (bản cũ: Providers → Email).
+2. Giữ **Email** ở trạng thái bật, giữ **Allow new users to sign up** bật.
+3. Tắt **Confirm email** → **Save**.
+4. (Tùy chọn) Nếu có tài khoản được tạo khi Confirm email còn bật, vào **Authentication → Users**, mở người đó và chọn **Confirm email**, hoặc xóa riêng tài khoản chưa xác nhận đó để tên được đăng ký lại.
+
+Không cần deploy lại Netlify: website đọc thiết lập này mỗi lần mở trang đăng ký. Chính sách mật khẩu hiện tại là tối thiểu 6 ký tự, không bắt buộc thành phần ký tự (mật khẩu như `gaucanngau` hợp lệ).
