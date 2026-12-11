@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, ArrowRight, Eye, EyeOff, Heart, KeyRound, ShieldCheck, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Eye, EyeOff, Heart, ShieldCheck, Users } from 'lucide-react';
 import { getSignupStatus, isConfigured, MIN_PASSWORD_LENGTH, SIGNUP_CLOSED_MESSAGES, supabase } from './supabase';
 import { cleanUsername, usernameEmail } from './username';
 
@@ -41,9 +41,8 @@ function authErrorMessage(err) {
   return err.message || 'Có lỗi xảy ra.';
 }
 
-export default function AuthPage({ initialMode = 'login', gateVerified, onGateVerified, onBack, onBrowse, onAuthenticated, embedded = false }) {
+export default function AuthPage({ initialMode = 'login', gateVerified, onBack, onBrowse, onAuthenticated, embedded = false }) {
   const [mode, setMode] = useState(initialMode);
-  const [gatePass, setGatePass] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -61,16 +60,6 @@ export default function AuthPage({ initialMode = 'login', gateVerified, onGateVe
 
   function selectMode(next) { setMode(next); setError(''); }
 
-  async function submitGate(e) {
-    e.preventDefault(); setError(''); setBusy(true);
-    try {
-      await verifyClassPassword(gatePass);
-      setGatePass('');
-      onGateVerified();
-    } catch (err) { setError(err.message); }
-    finally { setBusy(false); }
-  }
-
   async function authenticate(e) {
     e.preventDefault(); setError(''); setBusy(true);
     try {
@@ -80,7 +69,7 @@ export default function AuthPage({ initialMode = 'login', gateVerified, onGateVe
       const email = await usernameEmail(clean);
       if (mode === 'signup') {
         // Registration is only offered after the shared class password was verified by the server.
-        if (!gateVerified) throw new Error('Cậu cần nhập đúng mật khẩu lớp trước khi đăng ký.');
+        if (!gateVerified) throw new Error('Cậu cần nhập đúng mật khẩu lớp ở trang đầu trước khi đăng ký.');
         if (password.length < MIN_PASSWORD_LENGTH) throw new Error(`Mật khẩu cần ít nhất ${MIN_PASSWORD_LENGTH} ký tự.`);
         // Internal addresses are not real mailboxes: never sign up while Supabase requires email confirmation.
         const status = await getSignupStatus();
@@ -100,7 +89,6 @@ export default function AuthPage({ initialMode = 'login', gateVerified, onGateVe
     finally { setBusy(false); }
   }
 
-  const needsGate = mode === 'signup' && !gateVerified;
   const card = (
     <section className="card auth-card">
       <div className="eyebrow eyebrow--center"><Heart size={14} aria-hidden="true" /> OUR LITTLE YEARBOOK</div>
@@ -113,28 +101,17 @@ export default function AuthPage({ initialMode = 'login', gateVerified, onGateVe
         <button type="button" role="tab" disabled={busy} className={mode === 'signup' ? 'active' : ''} aria-selected={mode === 'signup'} onClick={() => selectMode('signup')}>Đăng ký</button>
       </div>
 
-      {needsGate ? (
-        <form onSubmit={submitGate} className="stack-form">
-          <div className="auth-step"><KeyRound size={16} aria-hidden="true" /> Bước 1/2 · Xác minh cậu là thành viên lớp</div>
-          <div className="field">
-            <label htmlFor="gate-password">Mật khẩu chung của lớp</label>
-            <PasswordInput id="gate-password" value={gatePass} onChange={setGatePass} autoComplete="off" placeholder="Mật khẩu của lớp" />
-          </div>
-          <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Đang kiểm tra…' : 'Xác minh'} <ArrowRight size={16} aria-hidden="true" /></button>
-        </form>
-      ) : (
-        <form onSubmit={authenticate} className="stack-form">
-          {mode === 'signup' && <div className="auth-step auth-step--ok"><ShieldCheck size={16} aria-hidden="true" /> Bước 2/2 · Đã xác minh mật khẩu lớp</div>}
-          {mode === 'signup' && signupStatus && !signupStatus.open && <p className="notice" role="status">{SIGNUP_CLOSED_MESSAGES[signupStatus.reason]}</p>}
-          <label className="field">Tên đăng nhập<input value={username} onChange={e => setUsername(e.target.value)} placeholder="Tên cậu tự chọn" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={64} required /></label>
-          <div className="field">
-            <label htmlFor="account-password">Mật khẩu</label>
-            <PasswordInput id="account-password" value={password} onChange={setPassword} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} describedBy={mode === 'signup' ? 'password-hint' : undefined} />
-            {mode === 'signup' && <small id="password-hint" className="field-hint">Ít nhất {MIN_PASSWORD_LENGTH} ký tự. Không bắt buộc chữ hoa, số hay ký tự đặc biệt.</small>}
-          </div>
-          <button className="btn btn-primary btn-block" disabled={busy}>{busy ? 'Đang xử lý…' : mode === 'signup' ? 'Tạo tài khoản' : 'Vào trang cá nhân'} <ArrowRight size={16} aria-hidden="true" /></button>
-        </form>
-      )}
+      <form onSubmit={authenticate} className="stack-form">
+        {mode === 'signup' && !gateVerified && <p className="notice" role="status">Hãy nhập mật khẩu chung ở trang đầu trước khi đăng ký.</p>}
+        {mode === 'signup' && signupStatus && !signupStatus.open && <p className="notice" role="status">{SIGNUP_CLOSED_MESSAGES[signupStatus.reason]}</p>}
+        <label className="field">Tên đăng nhập<input value={username} onChange={e => setUsername(e.target.value)} placeholder="Tên cậu tự chọn" autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={64} required /></label>
+        <div className="field">
+          <label htmlFor="account-password">Mật khẩu</label>
+          <PasswordInput id="account-password" value={password} onChange={setPassword} autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} describedBy={mode === 'signup' ? 'password-hint' : undefined} />
+          {mode === 'signup' && <small id="password-hint" className="field-hint">Ít nhất {MIN_PASSWORD_LENGTH} ký tự. Không bắt buộc chữ hoa, số hay ký tự đặc biệt.</small>}
+        </div>
+        <button className="btn btn-primary btn-block" disabled={busy || (mode === 'signup' && !gateVerified)}>{busy ? 'Đang xử lý…' : mode === 'signup' ? 'Tạo tài khoản' : 'Vào trang cá nhân'} <ArrowRight size={16} aria-hidden="true" /></button>
+      </form>
       {error && <p className="error" role="alert">{error}</p>}
       <div className="auth-foot">
         <p className="tiny-note"><ShieldCheck size={14} aria-hidden="true" /> Hồ sơ của cậu chỉ được chỉnh sửa bởi chính cậu.</p>

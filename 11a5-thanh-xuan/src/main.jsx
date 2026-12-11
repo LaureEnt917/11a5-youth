@@ -217,12 +217,12 @@ function App() {
 
   if (screen === 'home') {
     return <Welcome password={gatePass} onPassword={setGatePass} onSubmit={enterGate} busy={busy} error={gateError} animate={animateWelcome}
-      signedIn={Boolean(user)} onBrowse={() => navigate('roster')} onLogin={() => openAuth('login')} onProfile={() => navigate('profile')} />;
+      signedIn={Boolean(user)} onBrowse={() => navigate('roster')} onProfile={() => navigate('profile')} />;
   }
 
   if (screen === 'auth') {
     if (!authReady || user) return <main className="auth-page"><p role="status">Đang tải tài khoản…</p></main>;
-    return <AuthPage initialMode={authMode} gateVerified={gate} onGateVerified={markGate} onBack={() => navigate('home')} onBrowse={() => navigate('roster')} onAuthenticated={() => navigate('profile', { replace: true })} />;
+    return <AuthPage initialMode={authMode} gateVerified={gate} onBack={() => navigate('home')} onBrowse={() => navigate('roster')} onAuthenticated={() => navigate('profile', { replace: true })} />;
   }
 
   const songPreview = pendingSongCover ? pendingSongCover.url : profile.song_cover_url;
@@ -256,7 +256,7 @@ function App() {
       <main id="main" className="page container">
         {screen === 'profile' && !authReady && <p className="empty-state" role="status">Đang tải tài khoản…</p>}
         {screen === 'profile' && authReady && !user && (
-          <AuthPage embedded initialMode={authMode} gateVerified={gate} onGateVerified={markGate} onBrowse={() => navigate('roster')} />
+          <AuthPage embedded initialMode={authMode} gateVerified={gate} onBrowse={() => navigate('roster')} />
         )}
         {screen === 'profile' && user && savedProfile?.id !== userId && (
           <div className="empty-state" role="status">
