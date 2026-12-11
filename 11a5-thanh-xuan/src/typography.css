@@ -1,0 +1,17 @@
+:root {
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-ui: 'DM Sans', 'Be Vietnam Pro', sans-serif;
+  --rose-ink: #3a071f;
+  --blush-wine: #6f1f3b;
+  --powder-rose: #e2a6ba;
+  --ivory-bloom: #fff0f5;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+body, .font-sans { font-family: var(--font-sans); }
+h1, h2, h3, .brand-mark, .intro-stamp, .song-art, .roster-count b, .member-card-info b, .member-card > p, .profile-content blockquote, .member-detail blockquote, .note-card p, .font-serif { font-family: var(--font-serif); }
+.eyebrow, .side-heading, .cover-caption, .details-row small, .page-footer, .font-ui { font-family: var(--font-ui); }
+.form-grid { margin: 0; border: 0; padding: 0; min-inline-size: 0; }

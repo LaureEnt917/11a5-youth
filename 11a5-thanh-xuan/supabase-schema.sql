@@ -15,6 +15,7 @@ create table if not exists public.profiles (
 );
 
 alter table public.profiles enable row level security;
+grant select, insert, update on table public.profiles to authenticated;
 drop policy if exists "Members can read class profiles" on public.profiles;
 create policy "Members can read class profiles" on public.profiles
   for select to authenticated using (true);
